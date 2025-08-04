@@ -1,5 +1,6 @@
 import pygame
 import random
+import math
 
 pygame.init()
 
@@ -50,17 +51,18 @@ def draw_rings(surface, x, y, radius):
         rect = ring_surface.get_rect(center=(x, y + offset_y))
         surface.blit(ring_surface, rect)
 
-def draw_meteor(surface, pos):
+def draw_meteor(surface, pos, angle):
     x, y = pos
+    meteor_surf = pygame.Surface((60, 60), pygame.SRCALPHA)
     points = [
-        (x, y),
-        (x + 15, y + 5),
-        (x + 25, y + 15),
-        (x + 20, y + 30),
-        (x + 10, y + 35),
-        (x - 5, y + 30),
-        (x - 10, y + 15),
-        (x - 5, y + 5),
+        (30, 10),
+        (45, 15),
+        (55, 25),
+        (50, 40),
+        (40, 45),
+        (25, 40),
+        (20, 25),
+        (25, 15),
     ]
     colors = [
         (255, 165, 0),
@@ -69,21 +71,38 @@ def draw_meteor(surface, pos):
     ]
     for i, color in enumerate(colors):
         scale = 1 - i * 0.15
-        scaled_points = [(x + (px - x) * scale, y + (py - y) * scale) for px, py in points]
-        pygame.draw.polygon(surface, color, scaled_points)
+        scaled = [(30 + (px - 30) * scale, 30 + (py - 30) * scale) for px, py in points]
+        pygame.draw.polygon(meteor_surf, color, scaled)
+
+    rotated = pygame.transform.rotate(meteor_surf, angle)
+    rect = rotated.get_rect(center=(x, y))
+    surface.blit(rotated, rect)
 
 meteor_pos = [WIDTH + 50, HEIGHT // 2 - 50]
 meteor_speed = [-5, 1.5]
+meteor_angle = 0
 
 def update_meteor():
+    global meteor_angle
     meteor_pos[0] += meteor_speed[0]
     meteor_pos[1] += meteor_speed[1]
+    meteor_angle += 5
+    if meteor_angle >= 360:
+        meteor_angle = 0
     if meteor_pos[0] < -50 or meteor_pos[1] > HEIGHT + 50:
         meteor_pos[0] = WIDTH + 50
         meteor_pos[1] = HEIGHT // 2 - 50
+        meteor_angle = 0
 
-saturn_x, saturn_y = WIDTH // 2, HEIGHT // 2 + 50
+# Saturn position & float settings
+saturn_base_x = WIDTH // 2
+saturn_base_y = HEIGHT // 2 + 50
 saturn_radius = 80
+
+float_amplitude_y = 10   # vertical movement
+float_amplitude_x = 5    # horizontal movement
+float_speed_y = 0.002    # slow vertical float
+float_speed_x = 0.0015   # slow horizontal float
 
 running = True
 while running:
@@ -97,11 +116,17 @@ while running:
     update_stars()
     draw_stars(screen)
 
-    draw_saturn(screen, saturn_x, saturn_y, saturn_radius)
-    draw_rings(screen, saturn_x, saturn_y, saturn_radius)
+    # Smooth floating movement
+    t = pygame.time.get_ticks()
+    saturn_y = saturn_base_y + math.sin(t * float_speed_y) * float_amplitude_y
+    saturn_x_offset = math.sin(t * float_speed_x) * float_amplitude_x
+    current_saturn_x = saturn_base_x + saturn_x_offset
+
+    draw_saturn(screen, int(current_saturn_x), int(saturn_y), saturn_radius)
+    draw_rings(screen, int(current_saturn_x), int(saturn_y), saturn_radius)
 
     update_meteor()
-    draw_meteor(screen, meteor_pos)
+    draw_meteor(screen, meteor_pos, meteor_angle)
 
     pygame.display.flip()
 
