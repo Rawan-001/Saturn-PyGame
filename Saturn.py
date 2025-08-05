@@ -6,7 +6,7 @@ pygame.init()
 
 WIDTH, HEIGHT = 800, 600
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
-pygame.display.set_caption("Saturn with Static Rings and Passing Meteor")
+pygame.display.set_caption("Saturn")
 
 clock = pygame.time.Clock()
 
@@ -94,15 +94,14 @@ def update_meteor():
         meteor_pos[1] = HEIGHT // 2 - 50
         meteor_angle = 0
 
-# Saturn position & float settings
 saturn_base_x = WIDTH // 2
 saturn_base_y = HEIGHT // 2 + 50
 saturn_radius = 80
 
-float_amplitude_y = 10   # vertical movement
-float_amplitude_x = 5    # horizontal movement
-float_speed_y = 0.002    # slow vertical float
-float_speed_x = 0.0015   # slow horizontal float
+float_amplitude_y = 10
+float_amplitude_x = 5
+float_speed_y = 0.002
+float_speed_x = 0.0015
 
 running = True
 while running:
@@ -116,7 +115,6 @@ while running:
     update_stars()
     draw_stars(screen)
 
-    # Smooth floating movement
     t = pygame.time.get_ticks()
     saturn_y = saturn_base_y + math.sin(t * float_speed_y) * float_amplitude_y
     saturn_x_offset = math.sin(t * float_speed_x) * float_amplitude_x
